@@ -1,0 +1,6 @@
+{
+  "name": "AP SA Social",
+  "description": "AP TET & DSC School Assistant Social Studies preparation app with 6th to Intermediate textbooks, lesson-wise 40 important bits, practice exams, model papers, online mock tests, and previous year papers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

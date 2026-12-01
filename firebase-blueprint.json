@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Records a user's completed practice exam, model paper, or previous year paper attempt with ticked answers and score.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "examType": {
+          "type": "string",
+          "enum": ["LESSON_PRACTICE", "MODEL_PAPER", "PREVIOUS_PAPER"],
+          "description": "Type of exam taken"
+        },
+        "sourceId": { "type": "string", "description": "Lesson ID or Paper ID" },
+        "title": { "type": "string", "description": "Display title of the exam" },
+        "totalQuestions": { "type": "integer", "description": "Total number of questions" },
+        "correctCount": { "type": "integer", "description": "Number of correct answers" },
+        "wrongCount": { "type": "integer", "description": "Number of wrong answers" },
+        "skippedCount": { "type": "integer", "description": "Number of unanswered questions" },
+        "scorePercent": { "type": "number", "description": "Percentage score (0-100)" },
+        "durationSeconds": { "type": "integer", "description": "Elapsed seconds taken" },
+        "selectedIndices": { "type": "array", "description": "Ordered list of user ticked option indices (-1 for skipped)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "examType",
+        "sourceId",
+        "title",
+        "totalQuestions",
+        "correctCount",
+        "wrongCount",
+        "skippedCount",
+        "scorePercent",
+        "durationSeconds",
+        "selectedIndices",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "A bookmarked TET/DSC important bit saved by the user for quick revision.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "questionId": { "type": "string", "description": "Unique question identifier" },
+        "lessonTitle": { "type": "string", "description": "Source lesson or paper title" },
+        "questionText": { "type": "string", "description": "Question prompt text" },
+        "options": { "type": "array", "description": "Four multiple-choice options" },
+        "correctIndex": { "type": "integer", "description": "Index (0-3) of the right answer" },
+        "explanation": { "type": "string", "description": "Explanation text" },
+        "examTag": { "type": "string", "description": "Exam classification tag (e.g. AP TET / AP DSC)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "questionId",
+        "lessonTitle",
+        "questionText",
+        "options",
+        "correctIndex",
+        "explanation",
+        "examTag",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Tracks user textbook completion, 40-bit review, and best practice score per lesson.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "lessonId": { "type": "string", "description": "Curriculum lesson ID" },
+        "className": { "type": "string", "description": "Class level display label" },
+        "lessonTitle": { "type": "string", "description": "Lesson display title" },
+        "textbookCompleted": { "type": "boolean", "description": "Whether textbook reading is completed" },
+        "bitsReviewed": { "type": "boolean", "description": "Whether 40 bits were reviewed" },
+        "bestPracticeScore": { "type": "integer", "description": "Highest practice score achieved" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "lessonId",
+        "className",
+        "lessonTitle",
+        "textbookCompleted",
+        "bitsReviewed",
+        "bestPracticeScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/exam_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "User's saved practice, model, and previous paper exam attempts"
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "User's bookmarked important TET & DSC bits"
+    },
+    "/users/{userId}/lesson_progress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "User's lesson study and practice progress"
+    }
+  }
+}

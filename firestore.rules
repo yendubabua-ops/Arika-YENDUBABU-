@@ -1,0 +1,164 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidExamAttempt(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.examType in ['LESSON_PRACTICE', 'MODEL_PAPER', 'PREVIOUS_PAPER'] &&
+             data.sourceId is string && data.sourceId.size() >= 1 && data.sourceId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 200 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= data.totalQuestions &&
+             data.skippedCount is int && data.skippedCount >= 0 && data.skippedCount <= data.totalQuestions &&
+             data.scorePercent is number && data.scorePercent >= 0 && data.scorePercent <= 100 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 36000 &&
+             data.selectedIndices is list && data.selectedIndices.size() <= 200 &&
+             (data.selectedIndices.size() == 0 || data.selectedIndices[0] is int);
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 128 &&
+             data.lessonTitle is string && data.lessonTitle.size() >= 1 && data.lessonTitle.size() <= 200 &&
+             data.questionText is string && data.questionText.size() >= 1 && data.questionText.size() <= 1000 &&
+             data.options is list && data.options.size() == 4 && data.options[0] is string &&
+             data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3 &&
+             data.explanation is string && data.explanation.size() <= 1000 &&
+             data.examTag is string && data.examTag.size() >= 1 && data.examTag.size() <= 40;
+    }
+
+    function isValidLessonProgress(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 128 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 100 &&
+             data.lessonTitle is string && data.lessonTitle.size() >= 1 && data.lessonTitle.size() <= 200 &&
+             data.textbookCompleted is bool &&
+             data.bitsReviewed is bool &&
+             data.bestPracticeScore is int && data.bestPracticeScore >= 0 && data.bestPracticeScore <= 200;
+    }
+
+    match /users/{userId} {
+      match /exam_attempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'examType', 'sourceId', 'title',
+                           'totalQuestions', 'correctCount', 'wrongCount', 'skippedCount',
+                           'scorePercent', 'durationSeconds', 'selectedIndices',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'examType', 'sourceId', 'title',
+                           'totalQuestions', 'correctCount', 'wrongCount', 'skippedCount',
+                           'scorePercent', 'durationSeconds', 'selectedIndices',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidExamAttempt(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         isValidExamAttempt(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'correctCount', 'wrongCount', 'skippedCount', 'scorePercent',
+                           'durationSeconds', 'selectedIndices', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(bookmarkId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'questionId', 'lessonTitle', 'questionText',
+                           'options', 'correctIndex', 'explanation', 'examTag',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'questionId', 'lessonTitle', 'questionText',
+                           'options', 'correctIndex', 'explanation', 'examTag',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidBookmark(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(bookmarkId) &&
+                         isValidBookmark(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'lessonTitle', 'questionText', 'options', 'correctIndex',
+                           'explanation', 'examTag', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(bookmarkId);
+      }
+
+      match /lesson_progress/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'lessonId', 'className', 'lessonTitle',
+                           'textbookCompleted', 'bitsReviewed', 'bestPracticeScore',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'lessonId', 'className', 'lessonTitle',
+                           'textbookCompleted', 'bitsReviewed', 'bestPracticeScore',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLessonProgress(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         isValidLessonProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'textbookCompleted', 'bitsReviewed', 'bestPracticeScore', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+    }
+  }
+}
