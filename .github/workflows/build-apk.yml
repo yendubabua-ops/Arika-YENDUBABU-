@@ -58,6 +58,6 @@ jobs:
             gh release upload latest-apk Kaushal-Bharagav-Education-App.apk --clobber
           else
             gh release create latest-apk Kaushal-Bharagav-Education-App.apk \
-              --title "KAUSHAL BHARAGAV EDUCATION APP" \
+              --title "KAUSHAL &KIRANBHARGAV EDUCATION APP" \
               --notes "AP SA Social (6th to Inter 2nd Year) offline-ready Android APK."
           fi

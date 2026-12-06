@@ -153,7 +153,7 @@ fun AuthScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_launcher_art),
-                            contentDescription = "KAUSHAL BHARAGAV EDUCATION APP logo",
+                            contentDescription = "KAUSHAL &KIRANBHARGAV EDUCATION APP logo",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(56.dp)
@@ -163,7 +163,7 @@ fun AuthScreen(
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "KAUSHAL BHARAGAV EDUCATION APP",
+                                text = "KAUSHAL &KIRANBHARGAV EDUCATION APP",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color(0xFFFDE68A),
                                 fontWeight = FontWeight.ExtraBold

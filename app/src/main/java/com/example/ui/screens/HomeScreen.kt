@@ -128,7 +128,7 @@ fun HomeScreen(
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.ic_launcher_art),
-                                contentDescription = "KAUSHAL BHARAGAV EDUCATION APP logo",
+                                contentDescription = "KAUSHAL &KIRANBHARGAV EDUCATION APP logo",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(52.dp)
@@ -138,11 +138,11 @@ fun HomeScreen(
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = "KAUSHAL BHARAGAV EDUCATION APP",
+                                    text = "KAUSHAL &KIRANBHARGAV EDUCATION APP",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color(0xFFFDE68A),
                                     fontWeight = FontWeight.ExtraBold,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Surface(
